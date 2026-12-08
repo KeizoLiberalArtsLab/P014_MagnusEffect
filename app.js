@@ -57,7 +57,7 @@ if(spin){
   const x=cx+r*Math.cos(end),y=cy+r*Math.sin(end),a=end+direction*Math.PI/2,head=14;
   ctx.fillStyle='#ebf4f6';ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-head*Math.cos(a-.45),y-head*Math.sin(a-.45));ctx.lineTo(x-head*Math.cos(a+.45),y-head*Math.sin(a+.45));ctx.closePath();ctx.fill();
 }
-ctx.font='bold 17px system-ui';ctx.fillStyle='#ebf4f6';ctx.textAlign='center';ctx.fillText(spin===0?'回転なし':spin>0?'バックスピン':'トップスピン',cx,cy+scale+54);ctx.font='14px system-ui';ctx.fillStyle='#c9e2ec';ctx.fillText(spin>0?'野球ボール':spin<0?'バレーボール':'バレーボール ／ フローターサーブの例',cx,cy+scale+77);ctx.textAlign='start';
+ctx.font='bold 17px system-ui';ctx.fillStyle='#ebf4f6';ctx.textAlign='center';ctx.fillText(spin===0?'回転なし':spin>0?'バックスピン':'トップスピン',cx,cy+scale+54);ctx.font='14px system-ui';ctx.fillStyle='#c9e2ec';if(spin!==0)ctx.fillText(spin>0?'野球ボール':'バレーボール',cx,cy+scale+77);ctx.textAlign='start';
 const f=relativeForce(flow,spin);if(f){const length=140*Math.abs(f)/(1+Math.abs(f)),ax=cx;arrow(ax,cy,0,-Math.sign(f)*length,'#ffb36f',5,true);ctx.fillStyle='#ffca96';ctx.font='bold 15px system-ui';ctx.fillText('マグヌス力',ax+scale+24,Math.max(80,Math.min(h-35,cy-Math.sign(f)*(length+16))));}}
 function frame(t){const dt=Math.min((t-last)/1000||0,.04);last=t;if(!paused){phase+=spin/60*Math.PI*2*dt*.15;const ex=w/(2*scale),ey=h/(2*scale);particles=particles.map(p=>{const next=stepParticle(p,dt*1.2,flow/10,spin);return !next||Math.abs(next.x)>ex||Math.abs(next.y)>ey?{x:-ex,y:(Math.random()*2-1)*ey}:next;});draw();}requestAnimationFrame(frame);}
 function pauseLabel(){$('pause').textContent=paused?'再生':'一時停止';$('pause').setAttribute('aria-pressed',String(paused));}
