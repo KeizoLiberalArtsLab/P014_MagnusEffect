@@ -8,7 +8,7 @@
 
 配布・共有用URL：https://keizoliberalartslab.github.io/P014_MagnusEffect/
 
-※ このURLは公開設定が完了するまで利用できません。公開後はログイン・インストール不要で、パソコンやスマートフォンのブラウザから利用できます。
+ログイン・インストール不要で、パソコンやスマートフォンのブラウザから利用できます。このURLを配布・共有してください。
 
 ## 操作
 
@@ -53,4 +53,4 @@ npm test
 node --check app.js
 ```
 
-GitHub Pagesの配信元は `main` ブランチのルートを予定しています。
+GitHub Pagesは `main` ブランチのルートを配信します。
