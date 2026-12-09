@@ -1,1 +1,1 @@
-{"name":"p014-magnus-effect","private":true,"type":"module","scripts":{"test":"node tests/model.mjs"}}
+{"name":"p014-magnus-effect","private":true,"type":"module","scripts":{"test":"node tests/model.mjs && node tests/trajectory.mjs"}}

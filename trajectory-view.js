@@ -1,0 +1,50 @@
+import {traceTrajectory,stateAt} from './trajectory.js';
+export function createTrajectoryView(){
+  const canvas=document.getElementById('trajectory'),ctx=canvas.getContext('2d');
+  const toggle=document.getElementById('trajectoryPause'),status=document.getElementById('trajectoryStatus');
+  const baseline=traceTrajectory(0);
+  let spin=180,path=traceTrajectory(spin),clock=0,paused=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let width=800,height=340,last=0;
+  const label=()=>{toggle.textContent=paused?'再生':'一時停止';toggle.setAttribute('aria-pressed',String(paused));};
+  toggle.onclick=()=>{paused=!paused;label();};
+  document.getElementById('trajectoryRestart').onclick=()=>{clock=0;draw();};
+  function draw(){
+    const time=Math.min(clock,path.at(-1).t),ball=stateAt(path,time);
+    const extent=Math.max(20,...baseline.map(p=>-p.x),...path.map(p=>-p.x))*1.08;
+    const ymax=Math.max(5,...baseline.map(p=>p.y),...path.map(p=>p.y))*1.22;
+    const left=46,right=width-35,top=46,ground=height-45;
+    const xy=p=>[right+p.x/extent*(right-left),ground-p.y/ymax*(ground-top)];
+    ctx.clearRect(0,0,width,height);ctx.fillStyle='#102c40';ctx.fillRect(0,0,width,height);
+    ctx.lineWidth=1;ctx.font='12px system-ui';ctx.textAlign='center';
+    for(let i=0;i<=4;i++){
+      const x=right-(right-left)*i/4;ctx.strokeStyle='#294b5c';ctx.beginPath();ctx.moveTo(x,top);ctx.lineTo(x,ground);ctx.stroke();
+      ctx.fillStyle='#bdd3de';ctx.fillText((extent*i/4).toFixed(0),x,ground+20);
+    }
+    for(let i=0;i<=3;i++){
+      const y=ground-(ground-top)*i/3;ctx.strokeStyle='#294b5c';ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(right,y);ctx.stroke();
+      ctx.fillStyle='#bdd3de';ctx.textAlign='right';ctx.fillText((ymax*i/3).toFixed(0),left-9,y+4);
+    }
+    ctx.textAlign='left';ctx.font='14px system-ui';ctx.fillStyle='#c7dce6';ctx.fillText('高さ (m)',12,23);
+    ctx.textAlign='center';ctx.fillText('投射点からの水平距離 (m)',width/2,height-7);
+    const line=(samples,color,dash=[])=>{ctx.strokeStyle=color;ctx.lineWidth=dash.length?2:3;ctx.setLineDash(dash);ctx.beginPath();samples.forEach((p,i)=>{const [x,y]=xy(p);if(i)ctx.lineTo(x,y);else ctx.moveTo(x,y);});ctx.stroke();ctx.setLineDash([]);};
+    line(baseline,'#bdd3df',[3,6]);
+    line([...path.filter(p=>p.t<time),ball],'#ffb36f');
+    const origin=xy(path[0]);ctx.fillStyle='#e5f4f8';ctx.beginPath();ctx.arc(...origin,4,0,Math.PI*2);ctx.fill();
+    ctx.textAlign='right';ctx.font='14px system-ui';ctx.fillText('投射点',right,top-13);
+    const [bx,by]=xy(ball);
+    ctx.fillStyle=spin>0?'#fffdf7':'#f8d652';ctx.strokeStyle='#6d9aaf';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(bx,by,8,0,Math.PI*2);ctx.fill();ctx.stroke();
+    ctx.save();ctx.translate(bx,by);ctx.rotate(time*spin/60*Math.PI*2*.15);ctx.strokeStyle=spin>0?'#c84945':'#236cb4';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-5,-4);ctx.quadraticCurveTo(5,0,-5,4);ctx.stroke();ctx.restore();
+    const text=`${spin>0?'バックスピン':'トップスピン'} ${Math.abs(spin)} rpm ／ ${time.toFixed(2)} s`;
+    if(status.textContent!==text)status.textContent=text;
+  }
+  new ResizeObserver(()=>{
+    const rect=canvas.getBoundingClientRect();width=rect.width;height=rect.height;const dpr=devicePixelRatio||1;
+    canvas.width=width*dpr;canvas.height=height*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);draw();
+  }).observe(canvas);
+  function frame(now){const dt=Math.min(.04,Math.max(0,(now-last)/1000||0));last=now;
+    if(!paused&&!document.hidden){clock+=dt*.65;if(clock>path.at(-1).t+1.3)clock=0;draw();}
+    requestAnimationFrame(frame);
+  }
+  label();requestAnimationFrame(frame);
+  return {setSpin(value){spin=value;path=traceTrajectory(value);clock=0;canvas.setAttribute('aria-label',`右から左へ投射する${spin>0?'バックスピン':'トップスピン'}のボール。重力のみの放物線とマグヌス力を加えた軌跡の比較。`);draw();}};
+}

@@ -1,4 +1,6 @@
 import {velocity,relativeForce,stepParticle} from './model.js';
+import {createTrajectoryView} from './trajectory-view.js?v=20261209-trajectory-1';
+const trajectoryView=createTrajectoryView();
 const $=id=>document.getElementById(id), canvas=$('scene'),ctx=canvas.getContext('2d');
 const flow=30;
 let w=800,h=490,scale=60,spin=180,paused=matchMedia('(prefers-reduced-motion: reduce)').matches,phase=0,last=0,particles=[],lines=[],lineBands=[];
@@ -29,7 +31,7 @@ function makeLines(){lines=[];const ex=w/(2*scale),ey=h/(2*scale);const starts=[
     lineBands[band].moveTo(a[0],a[1]);lineBands[band].lineTo(b[0],b[1]);
   }
 }
-function update(){const requested=+$('spin').value;spin=requested===0?(spin>0?-10:10):requested;$('spin').value=spin;$('spinValue').textContent=Math.abs(spin)+' rpm';canvas.setAttribute('aria-label',`${spin>0?'バックスピン':'トップスピン'}、周囲の模式的な流線とマグヌス力`);const f=relativeForce(flow,spin);$('forceValue').textContent=Math.abs(f).toFixed(2)+(f===0?' ／ 力なし':f>0?' ／ 上向き':' ／ 下向き');makeLines();draw();}
+function update(){const requested=+$('spin').value;spin=requested===0?(spin>0?-10:10):requested;$('spin').value=spin;trajectoryView.setSpin(spin);$('spinValue').textContent=Math.abs(spin)+' rpm';canvas.setAttribute('aria-label',`${spin>0?'バックスピン':'トップスピン'}、周囲の模式的な流線とマグヌス力`);const f=relativeForce(flow,spin);$('forceValue').textContent=Math.abs(f).toFixed(2)+(f===0?' ／ 力なし':f>0?' ／ 上向き':' ／ 下向き');makeLines();draw();}
 function resize(){const rect=canvas.getBoundingClientRect();w=rect.width;h=rect.height;const dpr=devicePixelRatio||1;canvas.width=w*dpr;canvas.height=h*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);scale=Math.min(w/12,h/7);seed();makeLines();draw();}
 function draw(){ctx.clearRect(0,0,w,h);ctx.fillStyle='#102c40';ctx.fillRect(0,0,w,h);ctx.strokeStyle='#214153';ctx.lineWidth=1;for(let x=w/2%scale;x<w;x+=scale){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h);ctx.stroke();}for(let y=h/2%scale;y<h;y+=scale){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke();}
 if($('showLines').checked){
