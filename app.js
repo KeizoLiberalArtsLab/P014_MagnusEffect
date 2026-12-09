@@ -1,7 +1,7 @@
 import {velocity,relativeForce,stepParticle} from './model.js';
 const $=id=>document.getElementById(id), canvas=$('scene'),ctx=canvas.getContext('2d');
 const flow=30;
-let w=800,h=490,scale=60,spin=180,paused=matchMedia('(prefers-reduced-motion: reduce)').matches,phase=0,last=0,particles=[],lines=[],lineBands=[];
+let w=800,h=490,scale=60,spin=180,paused=matchMedia('(prefers-reduced-motion: reduce)').matches,phase=0,last=0,particles=[],lines=[],lineBands=[],wakePaths=[];
 const point=(x,y)=>[w/2+x*scale,h/2+y*scale];
 function arrow(x,y,dx,dy,color,width=3,sharp=false){
   const len=Math.hypot(dx,dy);if(len<1)return;
@@ -29,8 +29,46 @@ function makeLines(){lines=[];const ex=w/(2*scale),ey=h/(2*scale);const starts=[
     lineBands[band].moveTo(a[0],a[1]);lineBands[band].lineTo(b[0],b[1]);
   }
 }
-function update(){const requested=+$('spin').value;spin=requested===0?(spin>0?-10:10):requested;$('spin').value=spin;$('spinValue').textContent=Math.abs(spin)+' rpm';canvas.setAttribute('aria-label',`${spin>0?'バックスピン':'トップスピン'}、周囲の模式的な流線とマグヌス力`);const f=relativeForce(flow,spin);$('forceValue').textContent=Math.abs(f).toFixed(2)+(f===0?' ／ 力なし':f>0?' ／ 上向き':' ／ 下向き');makeLines();draw();}
-function resize(){const rect=canvas.getBoundingClientRect();w=rect.width;h=rect.height;const dpr=devicePixelRatio||1;canvas.width=w*dpr;canvas.height=h*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);scale=Math.min(w/12,h/7);seed();makeLines();draw();}
+// Trace highlighted downstream paths using the same velocity field as the particles.
+function makeWakePaths(){
+  wakePaths=[];
+  for(const y0 of [-.22,0,.22]){
+    let p={x:1.08,y:y0},path=[];
+    for(let i=0;i<240;i++){
+      const v=velocity(p.x,p.y,flow/10,spin),speed=Math.hypot(...v);
+      if(speed<.001)break;
+      path.push([...point(p.x,p.y),speed/(flow/10)]);
+      const next=stepParticle(p,.025/speed,flow/10,spin);
+      if(!next||next.x>Math.min(4.4,w/(2*scale)-.35)||Math.abs(next.y)>h/(2*scale)-.4)break;
+      p=next;
+    }
+    if(path.length>3)wakePaths.push(path);
+  }
+}
+function drawWake(){
+  if(!$('showLines').checked)return;
+  ctx.save();ctx.lineCap='round';
+  for(const path of wakePaths){
+    ctx.strokeStyle='#b8f5ff';ctx.lineWidth=9;ctx.globalAlpha=.13;ctx.beginPath();
+    path.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.stroke();ctx.globalAlpha=1;
+    for(let i=1;i<path.length;i++){
+      const a=path[i-1],b=path[i];ctx.strokeStyle=speedColor((a[2]+b[2])/2);ctx.lineWidth=3;
+      ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();
+    }
+    for(const fraction of [.12,.48,.82]){
+      const i=Math.min(path.length-7,Math.floor(path.length*fraction)),a=path[i],b=path[i+6];
+      const length=Math.hypot(b[0]-a[0],b[1]-a[1]);
+      if(length)arrow(a[0],a[1],(b[0]-a[0])/length*25,(b[1]-a[1])/length*25,speedColor(a[2]),3,true);
+    }
+  }
+  const labelX=Math.min(w-155,w/2+scale*1.3),labelY=37;
+  ctx.fillStyle='#102c40ee';ctx.fillRect(labelX-9,labelY-23,158,51);
+  ctx.fillStyle='#e6f7fc';ctx.font='bold 15px system-ui';ctx.fillText('ボール後方の流れ',labelX,labelY-4);
+  ctx.font='14px system-ui';ctx.fillText(spin>0?'下向きに曲げられる':'上向きに曲げられる',labelX,labelY+18);
+  ctx.restore();
+}
+function update(){const requested=+$('spin').value;spin=requested===0?(spin>0?-10:10):requested;$('spin').value=spin;$('spinValue').textContent=Math.abs(spin)+' rpm';canvas.setAttribute('aria-label',`${spin>0?'バックスピン':'トップスピン'}、周囲の模式的な流線とマグヌス力`);const f=relativeForce(flow,spin);$('forceValue').textContent=Math.abs(f).toFixed(2)+(f===0?' ／ 力なし':f>0?' ／ 上向き':' ／ 下向き');makeLines();makeWakePaths();draw();}
+function resize(){const rect=canvas.getBoundingClientRect();w=rect.width;h=rect.height;const dpr=devicePixelRatio||1;canvas.width=w*dpr;canvas.height=h*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);scale=Math.min(w/12,h/7);seed();makeLines();makeWakePaths();draw();}
 function draw(){ctx.clearRect(0,0,w,h);ctx.fillStyle='#102c40';ctx.fillRect(0,0,w,h);ctx.strokeStyle='#214153';ctx.lineWidth=1;for(let x=w/2%scale;x<w;x+=scale){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h);ctx.stroke();}for(let y=h/2%scale;y<h;y+=scale){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke();}
 if($('showLines').checked){
   ctx.lineWidth=1.5;
@@ -38,6 +76,7 @@ if($('showLines').checked){
   for(const path of lines)if(path.length>35){const a=path[20],b=path[25],l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(l)arrow(a[0],a[1],(b[0]-a[0])/l*10,(b[1]-a[1])/l*10,speedColor(a[2]),1);}
 }
 if($('showParticles').checked){ctx.fillStyle='#b3f5f3';for(const p of particles){const [x,y]=point(p.x,p.y);ctx.beginPath();ctx.arc(x,y,1.7,0,Math.PI*2);ctx.fill();}}
+drawWake();
 const cx=w/2,cy=h/2;ctx.fillStyle='#fffdf7';ctx.beginPath();ctx.arc(cx,cy,scale,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#6d9aaf';ctx.lineWidth=2;ctx.stroke();
 // Ball artwork is illustrative; both sports use the same flow model.
 ctx.save();ctx.translate(cx,cy);ctx.rotate(phase);ctx.beginPath();ctx.arc(0,0,scale-2,0,Math.PI*2);ctx.clip();
