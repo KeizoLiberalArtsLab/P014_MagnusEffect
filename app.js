@@ -29,7 +29,7 @@ function makeLines(){lines=[];const ex=w/(2*scale),ey=h/(2*scale);const starts=[
     lineBands[band].moveTo(a[0],a[1]);lineBands[band].lineTo(b[0],b[1]);
   }
 }
-function update(){const requested=+$('spin').value;spin=requested===0?(spin>0?-10:10):requested;$('spin').value=spin;$('spinValue').textContent=Math.abs(spin)+' rpm';canvas.setAttribute('aria-label',`${spin>0?'野球ボール・バックスピン':'バレーボール・トップスピン'}、周囲の模式的な流線とマグヌス力`);const f=relativeForce(flow,spin);$('forceValue').textContent=Math.abs(f).toFixed(2)+(f===0?' ／ 力なし':f>0?' ／ 上向き':' ／ 下向き');makeLines();draw();}
+function update(){const requested=+$('spin').value;spin=requested===0?(spin>0?-10:10):requested;$('spin').value=spin;$('spinValue').textContent=Math.abs(spin)+' rpm';canvas.setAttribute('aria-label',`${spin>0?'バックスピン':'トップスピン'}、周囲の模式的な流線とマグヌス力`);const f=relativeForce(flow,spin);$('forceValue').textContent=Math.abs(f).toFixed(2)+(f===0?' ／ 力なし':f>0?' ／ 上向き':' ／ 下向き');makeLines();draw();}
 function resize(){const rect=canvas.getBoundingClientRect();w=rect.width;h=rect.height;const dpr=devicePixelRatio||1;canvas.width=w*dpr;canvas.height=h*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);scale=Math.min(w/12,h/7);seed();makeLines();draw();}
 function draw(){ctx.clearRect(0,0,w,h);ctx.fillStyle='#102c40';ctx.fillRect(0,0,w,h);ctx.strokeStyle='#214153';ctx.lineWidth=1;for(let x=w/2%scale;x<w;x+=scale){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h);ctx.stroke();}for(let y=h/2%scale;y<h;y+=scale){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke();}
 if($('showLines').checked){
@@ -54,7 +54,7 @@ for(const side of [-1,1]){
   }
 }
 }else{
-  // Curved blue/yellow panels keep the volleyball recognizable in a flat view.
+  // Curved blue/yellow panels show the rotation in a flat view.
   ctx.fillStyle='#f8d652';ctx.fillRect(-scale,-scale,scale*2,scale*2);
   for(let panel=0;panel<3;panel++){
     ctx.save();ctx.rotate(panel*Math.PI*2/3);
@@ -77,7 +77,7 @@ if(spin){
   const x=cx+r*Math.cos(end),y=cy+r*Math.sin(end),a=end+direction*Math.PI/2,head=14;
   ctx.fillStyle='#ebf4f6';ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-head*Math.cos(a-.45),y-head*Math.sin(a-.45));ctx.lineTo(x-head*Math.cos(a+.45),y-head*Math.sin(a+.45));ctx.closePath();ctx.fill();
 }
-ctx.font='bold 17px system-ui';ctx.fillStyle='#ebf4f6';ctx.textAlign='center';ctx.fillText(spin>0?'バックスピン':'トップスピン',cx,cy+scale+86);ctx.font='14px system-ui';ctx.fillStyle='#c9e2ec';ctx.fillText(spin>0?'野球ボール':'バレーボール',cx,cy+scale+110);ctx.textAlign='start';
+ctx.font='bold 17px system-ui';ctx.fillStyle='#ebf4f6';ctx.textAlign='center';ctx.fillText(spin>0?'バックスピン':'トップスピン',cx,cy+scale+86);ctx.textAlign='start';
 const f=relativeForce(flow,spin);if(f){const length=140*Math.abs(f)/(1+Math.abs(f)),ax=cx;arrow(ax,cy,0,-Math.sign(f)*length,'#ffb36f',5,true);ctx.fillStyle='#ffca96';ctx.font='bold 15px system-ui';ctx.fillText('マグヌス力',ax+scale+24,Math.max(80,Math.min(h-35,cy-Math.sign(f)*(length+16))));}}
 function frame(t){const dt=Math.min((t-last)/1000||0,.04);last=t;if(!paused){phase+=spin/60*Math.PI*2*dt*.15;const ex=w/(2*scale),ey=h/(2*scale);particles=particles.map(p=>{const next=stepParticle(p,dt*1.2,flow/10,spin);return !next||Math.abs(next.x)>ex||Math.abs(next.y)>ey?{x:-ex,y:(Math.random()*2-1)*ey}:next;});draw();}requestAnimationFrame(frame);}
 function pauseLabel(){$('pause').textContent=paused?'再生':'一時停止';$('pause').setAttribute('aria-pressed',String(paused));}
