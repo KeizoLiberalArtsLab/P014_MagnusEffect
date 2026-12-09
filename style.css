@@ -2,3 +2,5 @@
 .speed-legend{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap}.speed-bar{display:inline-block;width:90px;height:10px;border-radius:5px;background:linear-gradient(90deg,#417ff0,#55cbe0,#f2e7ab,#ff9c4f,#f24e48)}
 
 .trajectory-panel{grid-column:1/-1;background:#fff;border:1px solid #d6e3e9;border-radius:18px;overflow:hidden}.trajectory-panel h2{margin:0}.trajectory-panel .toolbar{flex-wrap:wrap}.trajectory-intro,.trajectory-status,.trajectory-note{margin:0;padding:0 20px 16px;line-height:1.7}.trajectory-status{font-weight:600;padding-top:10px}.trajectory-note{font-size:.875rem;color:#527382}.trajectory-baseline{color:#527382}#trajectory{height:340px}@media(max-width:600px){#trajectory{height:300px}.trajectory-panel .toolbar{align-items:flex-start}.trajectory-panel .buttons{flex-wrap:wrap}}
+
+.launch-angle-control{padding:0 20px;max-width:460px}.launch-angle-control .ends{margin-bottom:18px}

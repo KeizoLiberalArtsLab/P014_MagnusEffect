@@ -1,5 +1,5 @@
 import {velocity,relativeForce,stepParticle} from './model.js';
-import {createTrajectoryView} from './trajectory-view.js?v=20261209-launch35-1';
+import {createTrajectoryView} from './trajectory-view.js?v=20261209-angle-1';
 const trajectoryView=createTrajectoryView();
 const $=id=>document.getElementById(id), canvas=$('scene'),ctx=canvas.getContext('2d');
 const flow=30;
@@ -84,4 +84,4 @@ const f=relativeForce(flow,spin);if(f){const length=140*Math.abs(f)/(1+Math.abs(
 function frame(t){const dt=Math.min((t-last)/1000||0,.04);last=t;if(!paused){phase+=spin/60*Math.PI*2*dt*.15;const ex=w/(2*scale),ey=h/(2*scale);particles=particles.map(p=>{const next=stepParticle(p,dt*1.2,flow/10,spin);return !next||Math.abs(next.x)>ex||Math.abs(next.y)>ey?{x:-ex,y:(Math.random()*2-1)*ey}:next;});draw();}requestAnimationFrame(frame);}
 function pauseLabel(){$('pause').textContent=paused?'再生':'一時停止';$('pause').setAttribute('aria-pressed',String(paused));}
 $('spin').addEventListener('input',update);for(const id of ['showLines','showParticles'])$(id).addEventListener('change',draw);
-$('reverse').onclick=()=>{$('spin').value=-spin;update();};$('pause').onclick=()=>{paused=!paused;pauseLabel();};$('reset').onclick=()=>{$('spin').value=180;phase=0;seed();update();};new ResizeObserver(resize).observe(canvas);update();pauseLabel();requestAnimationFrame(frame);
+$('reverse').onclick=()=>{$('spin').value=-spin;update();};$('pause').onclick=()=>{paused=!paused;pauseLabel();};$('reset').onclick=()=>{trajectoryView.reset();$('spin').value=180;phase=0;seed();update();};new ResizeObserver(resize).observe(canvas);update();pauseLabel();requestAnimationFrame(frame);

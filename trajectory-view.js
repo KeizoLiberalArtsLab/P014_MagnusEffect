@@ -1,13 +1,19 @@
-import {traceTrajectory,stateAt,trajectoryAcceleration,GRAVITY} from './trajectory.js?v=20261209-launch35-1';
+import {traceTrajectory,stateAt,trajectoryAcceleration,GRAVITY} from './trajectory.js?v=20261209-angle-1';
 export function createTrajectoryView(){
   const canvas=document.getElementById('trajectory'),ctx=canvas.getContext('2d');
   const toggle=document.getElementById('trajectoryPause'),status=document.getElementById('trajectoryStatus');
-  const baseline=traceTrajectory(0);
-  let spin=180,path=traceTrajectory(spin),clock=0,paused=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const angleInput=document.getElementById('launchAngle'),angleValue=document.getElementById('launchAngleValue');
+  let angle=20,baseline=traceTrajectory(0,angle*Math.PI/180);
+  let spin=180,path=traceTrajectory(spin,angle*Math.PI/180),clock=0,paused=matchMedia('(prefers-reduced-motion: reduce)').matches;
   let width=800,height=340,last=0;
   const label=()=>{toggle.textContent=paused?'再生':'一時停止';toggle.setAttribute('aria-pressed',String(paused));};
   toggle.onclick=()=>{paused=!paused;label();};
   document.getElementById('trajectoryRestart').onclick=()=>{clock=0;draw();};
+  function rebuild(){
+    angleValue.textContent=angle+'°';
+    baseline=traceTrajectory(0,angle*Math.PI/180);path=traceTrajectory(spin,angle*Math.PI/180);clock=0;draw();
+  }
+  angleInput.addEventListener('input',()=>{angle=+angleInput.value;rebuild();});
   function draw(){
     const time=Math.min(clock,path.at(-1).t),ball=stateAt(path,time);
     const extent=Math.max(20,...baseline.map(p=>-p.x),...path.map(p=>-p.x))*1.08;
@@ -50,7 +56,7 @@ export function createTrajectoryView(){
       ctx.strokeStyle='#102c40';ctx.lineWidth=4;ctx.lineJoin='round';ctx.strokeText('マグヌス力',tx,ty);ctx.fillText('マグヌス力',tx,ty);
       ctx.restore();
     }
-    const text=`${spin>0?'バックスピン':'トップスピン'} ${Math.abs(spin)} rpm ／ ${time.toFixed(2)} s`;
+    const text=`${spin>0?'バックスピン':'トップスピン'} ${Math.abs(spin)} rpm ／ 投射角度 ${angle}° ／ ${time.toFixed(2)} s`;
     if(status.textContent!==text)status.textContent=text;
   }
   new ResizeObserver(()=>{
@@ -61,6 +67,6 @@ export function createTrajectoryView(){
     if(!paused&&!document.hidden){clock+=dt*.65;if(clock>path.at(-1).t+1.3)clock=0;draw();}
     requestAnimationFrame(frame);
   }
-  label();requestAnimationFrame(frame);
-  return {setSpin(value){spin=value;path=traceTrajectory(value);clock=0;canvas.setAttribute('aria-label',`右から左へ投射する${spin>0?'バックスピン':'トップスピン'}のボール。重力のみの放物線とマグヌス力を加えた軌跡の比較。飛行中のボール中心にマグヌス力の矢印を表示。`);draw();}};
+  label();angleValue.textContent=angle+'°';requestAnimationFrame(frame);
+  return {reset(){angle=20;angleInput.value=20;rebuild();},setSpin(value){spin=value;rebuild();canvas.setAttribute('aria-label',`右から左へ投射する${spin>0?'バックスピン':'トップスピン'}のボール。重力のみの放物線とマグヌス力を加えた軌跡の比較。飛行中のボール中心にマグヌス力の矢印を表示。`);draw();}};
 }

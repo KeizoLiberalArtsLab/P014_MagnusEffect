@@ -4,8 +4,8 @@ export const LAUNCH = {speed:35, angle:20*Math.PI/180, height:1.8};
 export const GRAVITY = 9.81;
 export const MAGNUS_GAIN = .08; // 1/s at 180 rpm
 export const TRAJECTORY_STEP = 1/120;
-export function launchState(){
-  return {x:0,y:LAUNCH.height,vx:-LAUNCH.speed*Math.cos(LAUNCH.angle),vy:LAUNCH.speed*Math.sin(LAUNCH.angle),t:0};
+export function launchState(angle=LAUNCH.angle){
+  return {x:0,y:LAUNCH.height,vx:-LAUNCH.speed*Math.cos(angle),vy:LAUNCH.speed*Math.sin(angle),t:0};
 }
 export function trajectoryAcceleration(s,spin){
   const k=MAGNUS_GAIN*spin/180;
@@ -19,8 +19,8 @@ export function trajectoryStep(s,spin,dt=TRAJECTORY_STEP){
   for(const key of ['x','y','vx','vy'])next[key]=s[key]+dt*(a[key]+2*b[key]+2*c[key]+d[key])/6;
   return next;
 }
-export function traceTrajectory(spin){
-  let s=launchState();const path=[s];
+export function traceTrajectory(spin,angle=LAUNCH.angle){
+  let s=launchState(angle);const path=[s];
   for(let i=0;i<2400;i++){
     const next=trajectoryStep(s,spin);
     if(next.y<=0){
