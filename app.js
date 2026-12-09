@@ -1,6 +1,6 @@
 import {velocity,relativeForce,stepParticle} from './model.js';
 const $=id=>document.getElementById(id), canvas=$('scene'),ctx=canvas.getContext('2d');
-const flow=20;
+const flow=30;
 let w=800,h=490,scale=60,spin=180,paused=matchMedia('(prefers-reduced-motion: reduce)').matches,phase=0,last=0,particles=[],lines=[],lineBands=[];
 const point=(x,y)=>[w/2+x*scale,h/2+y*scale];
 function arrow(x,y,dx,dy,color,width=3,sharp=false){
