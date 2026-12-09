@@ -1,6 +1,6 @@
 // Teaching model: gravity plus a Magnus acceleration perpendicular to velocity.
 // The gain is illustrative; it does not represent measured coefficients of a ball.
-export const LAUNCH = {speed:30, angle:20*Math.PI/180, height:1.8};
+export const LAUNCH = {speed:35, angle:20*Math.PI/180, height:1.8};
 export const GRAVITY = 9.81;
 export const MAGNUS_GAIN = .08; // 1/s at 180 rpm
 export const TRAJECTORY_STEP = 1/120;

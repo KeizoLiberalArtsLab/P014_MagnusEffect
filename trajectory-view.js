@@ -1,4 +1,4 @@
-import {traceTrajectory,stateAt,trajectoryAcceleration,GRAVITY} from './trajectory.js';
+import {traceTrajectory,stateAt,trajectoryAcceleration,GRAVITY} from './trajectory.js?v=20261209-launch35-1';
 export function createTrajectoryView(){
   const canvas=document.getElementById('trajectory'),ctx=canvas.getContext('2d');
   const toggle=document.getElementById('trajectoryPause'),status=document.getElementById('trajectoryStatus');

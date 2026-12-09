@@ -1,5 +1,5 @@
 import {velocity,relativeForce,stepParticle} from './model.js';
-import {createTrajectoryView} from './trajectory-view.js?v=20261209-trajectory-force-1';
+import {createTrajectoryView} from './trajectory-view.js?v=20261209-launch35-1';
 const trajectoryView=createTrajectoryView();
 const $=id=>document.getElementById(id), canvas=$('scene'),ctx=canvas.getContext('2d');
 const flow=30;
