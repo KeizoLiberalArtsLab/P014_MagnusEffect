@@ -1,4 +1,4 @@
-import {traceTrajectory,stateAt} from './trajectory.js';
+import {traceTrajectory,stateAt,trajectoryAcceleration,GRAVITY} from './trajectory.js';
 export function createTrajectoryView(){
   const canvas=document.getElementById('trajectory'),ctx=canvas.getContext('2d');
   const toggle=document.getElementById('trajectoryPause'),status=document.getElementById('trajectoryStatus');
@@ -34,6 +34,22 @@ export function createTrajectoryView(){
     const [bx,by]=xy(ball);
     ctx.fillStyle=spin>0?'#fffdf7':'#f8d652';ctx.strokeStyle='#6d9aaf';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(bx,by,8,0,Math.PI*2);ctx.fill();ctx.stroke();
     ctx.save();ctx.translate(bx,by);ctx.rotate(time*spin/60*Math.PI*2*.15);ctx.strokeStyle=spin>0?'#c84945':'#236cb4';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-5,-4);ctx.quadraticCurveTo(5,0,-5,4);ctx.stroke();ctx.restore();
+    if(clock<path.at(-1).t){
+      // Remove gravity to display only the instantaneous Magnus component.
+      const acceleration=trajectoryAcceleration(ball,spin),ax=acceleration.ax,ay=acceleration.ay+GRAVITY;
+      const magnitude=Math.hypot(ax,ay),sx=(right-left)/extent,sy=(ground-top)/ymax;
+      const px=ax*sx,py=-ay*sy,direction=Math.atan2(py,px),length=64*magnitude/(magnitude+3);
+      const head=Math.min(12,length*.45),ex=bx+length*Math.cos(direction),ey=by+length*Math.sin(direction);
+      ctx.save();ctx.strokeStyle='#ffb36f';ctx.fillStyle='#ffb36f';ctx.lineWidth=3;ctx.lineCap='butt';
+      ctx.beginPath();ctx.moveTo(bx,by);ctx.lineTo(ex-head*.85*Math.cos(direction),ey-head*.85*Math.sin(direction));ctx.stroke();
+      ctx.beginPath();ctx.moveTo(ex,ey);ctx.lineTo(ex-head*Math.cos(direction-.45),ey-head*Math.sin(direction-.45));ctx.lineTo(ex-head*Math.cos(direction+.45),ey-head*Math.sin(direction+.45));ctx.closePath();ctx.fill();
+      ctx.font='bold 14px system-ui';
+      const alignRight=ex>width-110;
+      ctx.textAlign=alignRight?'right':'left';
+      const tx=alignRight?ex-9:Math.max(10,ex+9),ty=Math.max(18,Math.min(ground-8,ey));
+      ctx.strokeStyle='#102c40';ctx.lineWidth=4;ctx.lineJoin='round';ctx.strokeText('マグヌス力',tx,ty);ctx.fillText('マグヌス力',tx,ty);
+      ctx.restore();
+    }
     const text=`${spin>0?'バックスピン':'トップスピン'} ${Math.abs(spin)} rpm ／ ${time.toFixed(2)} s`;
     if(status.textContent!==text)status.textContent=text;
   }
@@ -46,5 +62,5 @@ export function createTrajectoryView(){
     requestAnimationFrame(frame);
   }
   label();requestAnimationFrame(frame);
-  return {setSpin(value){spin=value;path=traceTrajectory(value);clock=0;canvas.setAttribute('aria-label',`右から左へ投射する${spin>0?'バックスピン':'トップスピン'}のボール。重力のみの放物線とマグヌス力を加えた軌跡の比較。`);draw();}};
+  return {setSpin(value){spin=value;path=traceTrajectory(value);clock=0;canvas.setAttribute('aria-label',`右から左へ投射する${spin>0?'バックスピン':'トップスピン'}のボール。重力のみの放物線とマグヌス力を加えた軌跡の比較。飛行中のボール中心にマグヌス力の矢印を表示。`);draw();}};
 }
