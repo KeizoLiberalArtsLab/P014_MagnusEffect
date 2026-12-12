@@ -23,9 +23,15 @@ export function createTrajectoryView(){
     const xy=p=>[right+p.x/extent*(right-left),ground-p.y/ymax*(ground-top)];
     ctx.clearRect(0,0,width,height);ctx.fillStyle='#102c40';ctx.fillRect(0,0,width,height);
     ctx.lineWidth=1;ctx.font='12px system-ui';ctx.textAlign='center';
-    for(let i=0;i<=4;i++){
-      const x=right-(right-left)*i/4;ctx.strokeStyle='#294b5c';ctx.beginPath();ctx.moveTo(x,top);ctx.lineTo(x,ground);ctx.stroke();
-      ctx.fillStyle='#bdd3de';ctx.fillText((extent*i/4).toFixed(0),x,ground+20);
+    // Choose round distances, using fewer labels on a narrow canvas.
+    const targetIntervals=Math.max(2,Math.min(8,Math.floor((right-left)/46)));
+    const rawStep=Math.max(5,extent/targetIntervals);
+    const unit=10**Math.floor(Math.log10(rawStep));
+    const step=(rawStep<=unit?1:rawStep<=2*unit?2:rawStep<=5*unit?5:10)*unit;
+    for(let distance=0;distance<=extent;distance+=step){
+      const [x]=xy({x:-distance,y:0});
+      ctx.strokeStyle='#294b5c';ctx.beginPath();ctx.moveTo(x,top);ctx.lineTo(x,ground);ctx.stroke();
+      ctx.fillStyle='#bdd3de';ctx.fillText(String(distance),x,ground+20);
     }
     for(let i=0;i<=3;i++){
       const y=ground-(ground-top)*i/3;ctx.strokeStyle='#294b5c';ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(right,y);ctx.stroke();
