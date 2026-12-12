@@ -5,7 +5,7 @@ export function createTrajectoryView(){
   const angleInput=document.getElementById('launchAngle'),angleValue=document.getElementById('launchAngleValue');
   let angle=20,baseline=traceTrajectory(0,angle*Math.PI/180);
   let spin=180,path=traceTrajectory(spin,angle*Math.PI/180),clock=0,paused=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let width=800,height=340,last=0;
+  let width=800,height=428,last=0;
   const label=()=>{toggle.textContent=paused?'再生':'一時停止';toggle.setAttribute('aria-pressed',String(paused));};
   toggle.onclick=()=>{paused=!paused;label();};
   document.getElementById('trajectoryRestart').onclick=()=>{clock=0;draw();};
@@ -18,7 +18,8 @@ export function createTrajectoryView(){
     const time=Math.min(clock,path.at(-1).t),ball=stateAt(path,time);
     const extent=Math.max(20,...baseline.map(p=>-p.x),...path.map(p=>-p.x))*1.08;
     const ymax=Math.max(5,...baseline.map(p=>p.y),...path.map(p=>p.y))*1.22;
-    const left=46,right=width-35,top=46,ground=height-45;
+    // Reserve space for the enlarged arrow without changing the plot scale.
+    const left=46,right=width-35,top=46+24,ground=height-45-64;
     const xy=p=>[right+p.x/extent*(right-left),ground-p.y/ymax*(ground-top)];
     ctx.clearRect(0,0,width,height);ctx.fillStyle='#102c40';ctx.fillRect(0,0,width,height);
     ctx.lineWidth=1;ctx.font='12px system-ui';ctx.textAlign='center';
@@ -44,7 +45,7 @@ export function createTrajectoryView(){
       // Remove gravity to display only the instantaneous Magnus component.
       const acceleration=trajectoryAcceleration(ball,spin),ax=acceleration.ax,ay=acceleration.ay+GRAVITY;
       const magnitude=Math.hypot(ax,ay),sx=(right-left)/extent,sy=(ground-top)/ymax;
-      const px=ax*sx,py=-ay*sy,direction=Math.atan2(py,px),length=64*magnitude/(magnitude+3);
+      const px=ax*sx,py=-ay*sy,direction=Math.atan2(py,px),length=128*magnitude/(magnitude+3);
       const head=Math.min(12,length*.45),ex=bx+length*Math.cos(direction),ey=by+length*Math.sin(direction);
       ctx.save();ctx.strokeStyle='#ffb36f';ctx.fillStyle='#ffb36f';ctx.lineWidth=3;ctx.lineCap='butt';
       ctx.beginPath();ctx.moveTo(bx,by);ctx.lineTo(ex-head*.85*Math.cos(direction),ey-head*.85*Math.sin(direction));ctx.stroke();
