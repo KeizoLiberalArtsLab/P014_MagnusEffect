@@ -24,7 +24,7 @@ export function createTrajectoryView(){
     ctx.clearRect(0,0,width,height);ctx.fillStyle='#102c40';ctx.fillRect(0,0,width,height);
     ctx.lineWidth=1;ctx.font='12px system-ui';ctx.textAlign='center';
     // Choose round distances, using fewer labels on a narrow canvas.
-    const targetIntervals=Math.max(2,Math.min(8,Math.floor((right-left)/46)));
+    const targetIntervals=Math.max(2,Math.min(16,Math.floor((right-left)/40)));
     const rawStep=Math.max(5,extent/targetIntervals);
     const unit=10**Math.floor(Math.log10(rawStep));
     const step=(rawStep<=unit?1:rawStep<=2*unit?2:rawStep<=5*unit?5:10)*unit;
